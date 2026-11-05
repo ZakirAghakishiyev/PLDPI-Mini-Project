@@ -1,0 +1,12 @@
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/implex
+/bin/
+/dist/
+coverage.out
+go.work
+go.work.sum
