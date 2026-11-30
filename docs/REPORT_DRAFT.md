@@ -1,11 +1,11 @@
 # IMPlex: An Imperative Language and Interpreter
 
-**Language:** IMPlex  
-**Author:** [Add author name]  
-**Student ID:** [Add student ID]  
-**Module:** [Add module name]  
-**Repository URL:** [Add the repository URL; no remote is configured in this checkout.]  
-**Submission commit:** [Fill in the final submission commit hash.]
+- **Language:** IMPlex
+- **Author:** [Add author name]
+- **Student ID:** [Add student ID]
+- **Module:** [Add module name]
+- **Repository URL:** [Add the repository URL; no remote is configured in this checkout.]
+- **Submission commit:** [Fill in the final submission commit hash.]
 
 ## Informal language description
 
