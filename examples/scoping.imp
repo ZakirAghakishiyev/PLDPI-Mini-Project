@@ -1,0 +1,10 @@
+let balance = 100;
+
+{
+    let balance = 50;
+    let bonus = 20;
+
+    print balance + bonus;
+}
+
+print balance;
