@@ -31,6 +31,23 @@ func TestEvaluateArithmeticExpressions(t *testing.T) {
 		{"addition", binary(ast.ArithAdd, integer(7), integer(5)), 12},
 		{"subtraction", binary(ast.ArithSubtract, integer(7), integer(5)), 2},
 		{"multiplication", binary(ast.ArithMultiply, integer(7), integer(5)), 35},
+		{"positive division", binary(ast.ArithDivide, integer(10), integer(2)), 5},
+		{"positive division with remainder", binary(ast.ArithDivide, integer(7), integer(2)), 3},
+		{"division truncates toward zero", binary(ast.ArithDivide, integer(-7), integer(2)), -3},
+		{"positive divided by negative", binary(ast.ArithDivide, integer(7), integer(-2)), -3},
+		{"negative divided by negative", binary(ast.ArithDivide, integer(-7), integer(-2)), 3},
+		{"power", binary(ast.ArithPower, integer(3), integer(4)), 81},
+		{"power exponent one", binary(ast.ArithPower, integer(-12), integer(1)), -12},
+		{"negative base odd power", binary(ast.ArithPower, integer(-2), integer(3)), -8},
+		{"negative base even power", binary(ast.ArithPower, integer(-2), integer(4)), 16},
+		{"negative one odd power", binary(ast.ArithPower, integer(-1), integer(5)), -1},
+		{"negative one even power", binary(ast.ArithPower, integer(-1), integer(6)), 1},
+		{"positive base zero exponent", binary(ast.ArithPower, integer(5), integer(0)), 1},
+		{"zero exponent", binary(ast.ArithPower, integer(0), integer(0)), 1},
+		{"zero base", binary(ast.ArithPower, integer(0), integer(5)), 0},
+		{"unit base with large exponent", binary(ast.ArithPower, integer(1), integer(int64(maxValue))), 1},
+		{"positive power of two", binary(ast.ArithPower, integer(2), integer(62)), 1 << 62},
+		{"negative power of two", binary(ast.ArithPower, integer(-2), integer(63)), minValue},
 		{
 			"unary negation",
 			&ast.UnaryArithExpr{Operator: ast.UnaryArithNegate, Operand: integer(7)},
@@ -83,6 +100,32 @@ func TestArithmeticOverflow(t *testing.T) {
 				t.Fatalf("EvalArithmetic() error = %v, want ErrIntegerOverflow", err)
 			}
 		})
+	}
+
+	for _, test := range []struct {
+		name string
+		expr ast.ArithmeticExpr
+	}{
+		{"division minimum by negative one", binary(ast.ArithDivide, integer(int64(minValue)), integer(-1))},
+		{"power overflow", binary(ast.ArithPower, integer(2), integer(63))},
+		{"negative base power overflow", binary(ast.ArithPower, integer(-2), integer(64))},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := NewEvaluator(runtime.NewRuntime(nil)).EvalArithmetic(test.expr)
+			if !errors.Is(err, runtime.ErrIntegerOverflow) {
+				t.Fatalf("EvalArithmetic() error = %v, want ErrIntegerOverflow", err)
+			}
+		})
+	}
+}
+
+func TestDivisionAndExponentiationErrors(t *testing.T) {
+	evaluator := NewEvaluator(runtime.NewRuntime(nil))
+	if _, err := evaluator.EvalArithmetic(binary(ast.ArithDivide, integer(10), integer(0))); !errors.Is(err, runtime.ErrDivisionByZero) {
+		t.Fatalf("division error = %v, want ErrDivisionByZero", err)
+	}
+	if _, err := evaluator.EvalArithmetic(binary(ast.ArithPower, integer(2), integer(-1))); !errors.Is(err, runtime.ErrNegativeExponent) {
+		t.Fatalf("power error = %v, want ErrNegativeExponent", err)
 	}
 }
 

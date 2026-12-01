@@ -268,7 +268,11 @@ func (p *Parser) parseArithmeticAt(minPrecedence int) (ast.ArithmeticExpr, error
 			return left, nil
 		}
 		p.advance()
-		right, err := p.parseArithmeticAt(precedence + 1)
+		rightPrecedence := precedence + 1
+		if operator == ast.ArithPower {
+			rightPrecedence = precedence
+		}
+		right, err := p.parseArithmeticAt(rightPrecedence)
 		if err != nil {
 			return nil, err
 		}
@@ -518,6 +522,10 @@ func arithmeticOperator(tokenType lexer.TokenType) (int, ast.ArithOperator) {
 		return 1, ast.ArithSubtract
 	case lexer.Star:
 		return 2, ast.ArithMultiply
+	case lexer.Slash:
+		return 2, ast.ArithDivide
+	case lexer.Caret:
+		return 3, ast.ArithPower
 	default:
 		return 0, 0
 	}

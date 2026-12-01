@@ -17,7 +17,8 @@ The implementation is divided into a lexer, parser, abstract syntax tree
 - Variable shadowing; assignment updates the nearest visible declaration.
 - Ordered input with `read` and integer output with `print`.
 - `skip`, explicit blocks, `if`/`else`, and `while`.
-- Arithmetic: unary negation, multiplication, addition, and subtraction.
+- Arithmetic: unary negation, exponentiation, integer division, multiplication,
+  addition, and subtraction.
 - Comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`.
 - Boolean literals and operators: `true`, `false`, `!`, `&&`, `||`.
 - Source-positioned lexical and syntax errors, plus runtime error reporting.
@@ -98,8 +99,11 @@ read right;
 print left + right;
 ```
 
-There is no division or modulo operator. The `half` example computes the floor
-of half a non-negative input by repeated subtraction.
+Division (`/`) truncates toward zero; exponentiation (`^`) requires a
+non-negative integer exponent. Both operations report division-by-zero,
+negative-exponent, and signed 64-bit overflow errors as applicable. The `half`
+example computes the floor of half a non-negative input by repeated
+subtraction.
 
 ## Example programs
 
@@ -127,12 +131,12 @@ the actual file in this repository is `scoping.imp`.
   64-bit range. Empty or whitespace-only `-input` means no values; empty
   elements in a nonempty comma-separated list, signs, and non-digits are invalid.
 - Integer literals outside the signed 64-bit range are rejected while parsing.
-- Addition, subtraction, multiplication, and unary negation are checked for
-  signed 64-bit overflow.
+- Arithmetic operations are checked for signed 64-bit overflow. Division by
+  zero and negative exponents are runtime errors.
 - Invalid characters and unsupported single `&` or `|` tokens are lexical
   errors. Invalid syntax is a parse error.
-- Division, modulo, comments, strings, functions, and other data types are not
-  part of the implemented language.
+- Modulo, comments, strings, functions, and other data types are not part of
+  the implemented language.
 
 See [the language reference](docs/LANGUAGE.md) for the concrete syntax,
 precedence, and further limitations.

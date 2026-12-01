@@ -3,9 +3,4 @@ let result = 0;
 
 read n;
 
-while n >= 2 {
-    n = n - 2;
-    result = result + 1;
-}
-
-print result;
+print n/2;

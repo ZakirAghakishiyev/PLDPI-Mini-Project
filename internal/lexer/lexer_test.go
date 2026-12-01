@@ -28,13 +28,13 @@ func TestIntegerLexemesArePreserved(t *testing.T) {
 }
 
 func TestOperatorsAndPunctuation(t *testing.T) {
-	assertTokens(t, "+ - * == != < <= > >= && || ! = ; ( ) { }",
+	assertTokens(t, "+ - * / ^ == != < <= > >= && || ! = ; ( ) { }",
 		[]TokenType{
-			Plus, Minus, Star, Equal, NotEqual, Less, LessEqual, Greater,
+			Plus, Minus, Star, Slash, Caret, Equal, NotEqual, Less, LessEqual, Greater,
 			GreaterEqual, And, Or, Not, Assign, Semicolon, LParen, RParen,
 			LBrace, RBrace, EOF,
 		},
-		[]string{"+", "-", "*", "==", "!=", "<", "<=", ">", ">=", "&&", "||",
+		[]string{"+", "-", "*", "/", "^", "==", "!=", "<", "<=", ">", ">=", "&&", "||",
 			"!", "=", ";", "(", ")", "{", "}", ""})
 }
 

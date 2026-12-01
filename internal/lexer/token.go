@@ -62,6 +62,10 @@ const (
 	Minus TokenType = "-"
 	// Star is the multiplication operator "*".
 	Star TokenType = "*"
+	// Slash is the integer division operator "/".
+	Slash TokenType = "/"
+	// Caret is the exponentiation operator "^".
+	Caret TokenType = "^"
 
 	// Semicolon terminates a statement.
 	Semicolon TokenType = ";"

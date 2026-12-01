@@ -79,6 +79,10 @@ const (
 	ArithSubtract
 	// ArithMultiply multiplies two arithmetic expressions.
 	ArithMultiply
+	// ArithDivide divides the left expression by the right expression.
+	ArithDivide
+	// ArithPower raises the left expression to the right expression.
+	ArithPower
 )
 
 // BinaryArithExpr applies a binary arithmetic operator to two expressions.

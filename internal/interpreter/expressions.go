@@ -50,6 +50,10 @@ func (e *Evaluator) EvalArithmetic(expression ast.ArithmeticExpr) (runtime.Value
 			return checkedSubtract(left, right)
 		case ast.ArithMultiply:
 			return checkedMultiply(left, right)
+		case ast.ArithDivide:
+			return checkedDivide(left, right)
+		case ast.ArithPower:
+			return checkedPower(left, right)
 		default:
 			return 0, fmt.Errorf("unsupported arithmetic operator %d", node.Operator)
 		}
@@ -171,4 +175,55 @@ func checkedMultiply(left, right runtime.Value) (runtime.Value, error) {
 		return 0, fmt.Errorf("%w during multiplication", runtime.ErrIntegerOverflow)
 	}
 	return left * right, nil
+}
+
+func checkedDivide(left, right runtime.Value) (runtime.Value, error) {
+	if right == 0 {
+		return 0, fmt.Errorf("%w during integer division", runtime.ErrDivisionByZero)
+	}
+	if left == minInt64 && right == -1 {
+		return 0, fmt.Errorf("%w during integer division", runtime.ErrIntegerOverflow)
+	}
+	return left / right, nil
+}
+
+func checkedPower(base, exponent runtime.Value) (runtime.Value, error) {
+	if exponent < 0 {
+		return 0, fmt.Errorf("%w: %d", runtime.ErrNegativeExponent, exponent)
+	}
+	if exponent == 0 {
+		return 1, nil
+	}
+	if base == 0 {
+		return 0, nil
+	}
+	if base == 1 {
+		return 1, nil
+	}
+	if base == -1 {
+		if exponent%2 == 0 {
+			return 1, nil
+		}
+		return -1, nil
+	}
+
+	result := runtime.Value(1)
+	for exponent > 0 {
+		if exponent&1 != 0 {
+			var err error
+			result, err = checkedMultiply(result, base)
+			if err != nil {
+				return 0, fmt.Errorf("%w during exponentiation", runtime.ErrIntegerOverflow)
+			}
+		}
+		exponent >>= 1
+		if exponent > 0 {
+			var err error
+			base, err = checkedMultiply(base, base)
+			if err != nil {
+				return 0, fmt.Errorf("%w during exponentiation", runtime.ErrIntegerOverflow)
+			}
+		}
+	}
+	return result, nil
 }

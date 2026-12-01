@@ -105,6 +105,12 @@ func (l *Lexer) NextToken() (Token, error) {
 	case '*':
 		l.advance()
 		return l.token(Star, start, position), nil
+	case '/':
+		l.advance()
+		return l.token(Slash, start, position), nil
+	case '^':
+		l.advance()
+		return l.token(Caret, start, position), nil
 	case ';':
 		l.advance()
 		return l.token(Semicolon, start, position), nil

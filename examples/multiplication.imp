@@ -1,0 +1,7 @@
+let m = 0;
+let n = 0;
+
+read m;
+read n;
+
+print m * n;

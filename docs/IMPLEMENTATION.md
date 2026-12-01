@@ -84,9 +84,10 @@ for the minimum value `-9223372036854775808`. It rejects chained comparisons.
 
 Arithmetic precedence, highest first:
 
-1. Unary negation `-`.
-2. Multiplication `*`.
-3. Addition and subtraction `+`, `-`.
+1. Exponentiation `^` (right-associative).
+2. Unary negation `-` (prefix; lower precedence than exponentiation).
+3. Multiplication and integer division `*`, `/` (left-associative).
+4. Addition and subtraction `+`, `-` (left-associative).
 
 Boolean precedence, highest first:
 
@@ -96,7 +97,8 @@ Boolean precedence, highest first:
 4. Logical OR `||`.
 
 Arithmetic operators at the same precedence and each logical binary operator
-associate left-to-right. Comparisons are non-associative: `a < b < c` is
+associate left-to-right, except exponentiation, which associates right-to-left.
+Comparisons are non-associative: `a < b < c` is
 rejected. In this parser, comparison binds more tightly than logical NOT, so
 `!a < b` means `!(a < b)`. Parentheses can group arithmetic or Boolean
 expressions; the parser distinguishes their use from the syntax inside the
@@ -133,8 +135,11 @@ preserves output order.
 [`internal/interpreter/expressions.go`](../internal/interpreter/expressions.go)
 evaluates integer literals directly and resolves variable references through
 the runtime. Binary arithmetic evaluates its left operand and then its right
-operand. Addition, subtraction, multiplication, and unary negation use signed
-64-bit values and report `ErrIntegerOverflow` rather than wrapping.
+operand. Addition, subtraction, multiplication, integer division,
+exponentiation, and unary negation use signed 64-bit values and report
+`ErrIntegerOverflow` rather than wrapping. Integer division truncates toward
+zero and reports `ErrDivisionByZero`; exponentiation rejects negative
+exponents with `ErrNegativeExponent`.
 
 Comparisons evaluate two arithmetic expressions and return a Boolean value.
 Boolean literals and logical NOT are evaluated directly. For both `&&` and
@@ -197,8 +202,10 @@ proof of semantic correctness.
   the target variable exists. `print` appends a value to `O`; the CLI displays
   accumulated output after successful execution.
 - **Arithmetic:** values are signed 64-bit integers. Addition, subtraction,
-  multiplication, and negation are checked, and an out-of-range result
-  produces an integer-overflow error.
+  multiplication, division, exponentiation, and negation are checked. Division
+  truncates toward zero and rejects zero divisors; exponentiation requires a
+  non-negative exponent. Out-of-range results produce an integer-overflow
+  error.
 - **Errors:** undeclared variables, same-scope duplicate declarations,
   exhausted input, and arithmetic overflow are represented by runtime
   sentinel errors. Lexical and syntax errors include source positions.

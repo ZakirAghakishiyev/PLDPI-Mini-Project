@@ -165,6 +165,8 @@ func TestParseArithmeticExpressions(t *testing.T) {
 			{"print 2 + 3;", ast.ArithAdd},
 			{"print 2 - 3;", ast.ArithSubtract},
 			{"print 2 * 3;", ast.ArithMultiply},
+			{"print 6 / 3;", ast.ArithDivide},
+			{"print 2 ^ 3;", ast.ArithPower},
 		} {
 			expression := printExpression(t, test.source)
 			binary, ok := expression.(*ast.BinaryArithExpr)
@@ -196,6 +198,47 @@ func TestParseArithmeticExpressions(t *testing.T) {
 		if intValue(t, subtraction.Right) != 2 {
 			t.Fatal("right side of left-associative subtraction should be 2")
 		}
+	})
+
+	t.Run("division and exponentiation precedence and associativity", func(t *testing.T) {
+		expression := printExpression(t, "print 10 / 2 * 3;")
+		multiply := binaryExpression(t, expression, ast.ArithMultiply)
+		binaryExpression(t, multiply.Left, ast.ArithDivide)
+		if intValue(t, multiply.Right) != 3 {
+			t.Fatal("right side of left-associative multiplication should be 3")
+		}
+
+		expression = printExpression(t, "print 2 * 3 ^ 2;")
+		multiply = binaryExpression(t, expression, ast.ArithMultiply)
+		binaryExpression(t, multiply.Right, ast.ArithPower)
+
+		expression = printExpression(t, "print 20 / 5 + 2;")
+		addition := binaryExpression(t, expression, ast.ArithAdd)
+		binaryExpression(t, addition.Left, ast.ArithDivide)
+
+		expression = printExpression(t, "print 2 ^ 3 ^ 2;")
+		power := binaryExpression(t, expression, ast.ArithPower)
+		if intValue(t, power.Left) != 2 {
+			t.Fatal("left operand of right-associative exponentiation should be 2")
+		}
+		binaryExpression(t, power.Right, ast.ArithPower)
+
+		expression = printExpression(t, "print -2 ^ 2;")
+		negation, ok := expression.(*ast.UnaryArithExpr)
+		if !ok || negation.Operator != ast.UnaryArithNegate {
+			t.Fatalf("expression = %#v, want unary negation around exponentiation", expression)
+		}
+		binaryExpression(t, negation.Operand, ast.ArithPower)
+
+		expression = printExpression(t, "print (-2) ^ 2;")
+		power = binaryExpression(t, expression, ast.ArithPower)
+		if _, ok := power.Left.(*ast.UnaryArithExpr); !ok {
+			t.Fatalf("left operand = %#v, want parenthesized unary negation", power.Left)
+		}
+
+		expression = printExpression(t, "print (2 + 3) ^ 2;")
+		power = binaryExpression(t, expression, ast.ArithPower)
+		binaryExpression(t, power.Left, ast.ArithAdd)
 	})
 
 	t.Run("parentheses and nested expressions", func(t *testing.T) {

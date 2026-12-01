@@ -96,8 +96,12 @@ print total;
 print -(2 + 3) * 4;
 ```
 
-Supported arithmetic operators are unary `-`, multiplication `*`, addition
-`+`, and subtraction `-`. Division and modulo are not implemented.
+Supported arithmetic operators are unary `-`, exponentiation `^`, integer
+division `/`, multiplication `*`, addition `+`, and subtraction `-`.
+Division truncates toward zero. Exponentiation requires a non-negative
+Int64 exponent and uses integer arithmetic; `x ^ 0` is `1`, including
+`0 ^ 0`. Division by zero, negative exponents, and results outside the signed
+64-bit range produce runtime errors.
 
 ### Boolean
 
@@ -134,8 +138,9 @@ statement        = "skip" ";"
 block            = "{" { statement } "}" ;
 
 arithmetic       = product { ("+" | "-") product } ;
-product          = unary { "*" unary } ;
-unary            = "-" unary | arithmetic-primary ;
+product          = unary { ("*" | "/") unary } ;
+unary            = "-" unary | power ;
+power            = arithmetic-primary [ "^" unary ] ;
 arithmetic-primary
                  = integer | identifier | "(" arithmetic ")" ;
 
@@ -160,17 +165,21 @@ The parser groups operators in this order, from highest to lowest:
 
 | Level | Operators | Associativity / behavior |
 | --- | --- | --- |
-| Arithmetic unary | `-` | Prefix; binds more tightly than `*`. |
-| Arithmetic multiplicative | `*` | Left-to-right. |
+| Arithmetic power | `^` | Right-to-left. |
+| Arithmetic unary | `-` | Prefix; lower precedence than `^`. |
+| Arithmetic multiplicative | `*`, `/` | Left-to-right. |
 | Arithmetic additive | `+`, `-` | Same precedence; left-to-right. |
 | Comparison | `==`, `!=`, `<`, `<=`, `>`, `>=` | Cannot be chained. |
 | Boolean unary | `!` | Prefix; applies to a Boolean primary, including a comparison. |
 | Boolean conjunction | `&&` | Left-to-right; higher precedence than `||`. |
 | Boolean disjunction | `||` | Left-to-right. |
 
-Thus `2 + 3 * 4` groups as `2 + (3 * 4)`, and `a - b - c` groups as
-`(a - b) - c`. Comparisons bind more tightly than `!`, so `!a < b` means
-`!(a < b)`. Parentheses can make grouping explicit.
+Unary negation binds less tightly than exponentiation, which binds more tightly
+than multiplication and division. Thus `-2 ^ 2` groups as `-(2 ^ 2)`,
+`(-2) ^ 2` groups as `(-2) ^ 2`, `2 ^ 3 ^ 2` groups as
+`2 ^ (3 ^ 2)`, `2 + 3 * 4` groups as `2 + (3 * 4)`, and `a - b - c`
+groups as `(a - b) - c`. Comparisons bind more tightly than `!`, so `!a < b`
+means `!(a < b)`. Parentheses can make grouping explicit.
 
 Both operands of `&&` and `||` are evaluated from left to right. These
 operators do **not** short-circuit: an error while evaluating the right operand
@@ -243,12 +252,13 @@ The implementation reports errors for:
 - Integer literals or arithmetic results outside the signed 64-bit range.
 
 The runtime uses signed 64-bit integers. Addition, subtraction,
-multiplication, and negation are checked for overflow. Input is more
+multiplication, division, exponentiation, and negation are checked for
+overflow. Division by zero and negative exponents are runtime errors. Input is more
 restrictive than runtime arithmetic: the CLI accepts only non-negative
 Int64 values, although programs can produce negative values through arithmetic.
 Lexer and parser errors include line and column information. Runtime errors
 currently report the error category and variable/value context where
 available, but do not attach the AST source span.
 
-There is no division, modulo, comment, string, function, array, or
-user-defined-type syntax in the current implementation.
+There is no modulo, comment, string, function, array, or user-defined-type
+syntax in the current implementation.

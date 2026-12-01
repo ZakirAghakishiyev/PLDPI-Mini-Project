@@ -102,6 +102,65 @@ func TestExecuteSourceErrorsAndMultipleOutput(t *testing.T) {
 	}
 }
 
+func TestExecuteArithmeticOperatorsInPrograms(t *testing.T) {
+	source := `
+let x = 10 / 2;
+let y = 2 ^ 3;
+print x;
+print y;
+print x + y;
+let combined = 0;
+combined = x / 5 + y ^ 0;
+print combined;
+print 2 + 3 * 4;
+print 10 / 2 * 3;
+print 2 ^ 3 ^ 2;
+print 2 * 3 ^ 2;
+print 20 / 5 + 2;
+print -2 ^ 2;
+print (-2) ^ 2;
+print (2 + 3) ^ 2;
+
+let i = 0;
+while i < 2 ^ 2 {
+    i = i + 1;
+}
+if i / 2 == 2 {
+    print i ^ 2;
+} else {
+    print 0;
+}
+`
+	output, err := executeSource(source, nil)
+	if err != nil {
+		t.Fatalf("execute arithmetic program: %v", err)
+	}
+	want := []iruntime.Value{5, 8, 13, 2, 14, 15, 512, 18, 6, -4, 4, 25, 16}
+	if !reflect.DeepEqual(output, want) {
+		t.Fatalf("output = %v, want %v", output, want)
+	}
+}
+
+func TestExecuteDivisionAndExponentiationRuntimeErrors(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		source string
+		want   error
+	}{
+		{"division by zero", "print 10 / 0;", iruntime.ErrDivisionByZero},
+		{"negative exponent", "print 2 ^ -1;", iruntime.ErrNegativeExponent},
+		{"division overflow", "print -9223372036854775808 / -1;", iruntime.ErrIntegerOverflow},
+		{"power overflow", "print 2 ^ 63;", iruntime.ErrIntegerOverflow},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := executeSource(test.source, nil)
+			if !errors.Is(err, test.want) {
+				t.Fatalf("executeSource() error = %v, want %v", err, test.want)
+			}
+		})
+	}
+}
+
 func executeSource(source string, input []iruntime.Value) ([]iruntime.Value, error) {
 	tokens, err := lexer.New(source).Tokenize()
 	if err != nil {
